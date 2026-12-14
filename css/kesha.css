@@ -305,3 +305,22 @@
     font-size: 13px;
     padding: 3px 10px;
 }
+
+/* Редагування активності прямо в рядку */
+.zafiksovano {
+    flex-wrap: wrap;
+}
+
+.nazva-pole {
+    width: 140px;
+    font-size: 14px;
+    padding: 3px 8px;
+}
+
+.redag-bar {
+    order: 10;
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}

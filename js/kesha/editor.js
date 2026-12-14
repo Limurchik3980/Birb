@@ -1,6 +1,8 @@
 // ===== Кешаня: редактор дня =====
 
 // День, який зараз редагуємо (чернетка, в dni потрапляє тільки після "Завершити")
+// Яка активність зараз у режимі редагування прямо в рядку
+let redagAkt = null;
 let cur = null;
 let peretyaguvanyj = null;   // іконка з правого боку
 let perestavlyanyj = null;   // активність зі списку, яку переставляємо
@@ -63,68 +65,16 @@ function pidlashtuvaty(el) {
     const n = el.value.length || el.placeholder.length;
     el.style.width = (n + 3) + "ch";
 }
-// Редагування активності тільки в цій мітці (іконка в списку не змінюється)
-function kalRedaguvaty(s) {
-    const fon = document.createElement("div");
-    fon.className = "overlay";
-    const box = document.createElement("div");
-    box.className = "vikno-potv";
-
-    const zag = document.createElement("p");
-    zag.textContent = "Редагувати активність";
-    box.appendChild(zag);
-
-    const nazva = document.createElement("input");
-    nazva.type = "text";
-    nazva.value = s.mistce.tekst;
-    nazva.style.marginTop = "10px";
-    box.appendChild(nazva);
-
-    const trv = document.createElement("input");
-    trv.type = "text";
-    trv.placeholder = "12:00-13:00 або 45";
-    trv.value = s.trv || "";
-    trv.style.marginTop = "10px";
-    box.appendChild(trv);
-
-    const knopky = document.createElement("div");
-    knopky.className = "potv-knopky";
-    const sk = document.createElement("button");
-    sk.textContent = "Скасувати";
-    const zb = document.createElement("button");
-    zb.textContent = "Зберегти";
-    knopky.appendChild(sk);
-    knopky.appendChild(zb);
-    box.appendChild(knopky);
-
-    fon.appendChild(box);
-    document.body.appendChild(fon);
-
-    function zakryty() { fon.remove(); }
-    sk.addEventListener("click", zakryty);
-    fon.addEventListener("click", function (e) { if (e.target === fon) zakryty(); });
-
-    zb.addEventListener("click", function () {
-        const tx = nazva.value.trim();
-        if (!tx) return;
-        // Змінюємо тільки цю активність у мітці, збережену іконку не чіпаємо
-        s.mistce = { emoji: s.mistce.emoji, tekst: tx };
-        s.trv = trv.value.trim();
-        zakryty();
-        renderBloky();
-    });
-}
-
 // Меню Редагувати / Видалити для активності в мітці (правий клік або затримання)
 function pokazatyMenuAktyvnosti(x, y, g, si) {
-    const s = g.slots[si];
     menu.innerHTML = "";
 
     const ed = document.createElement("button");
     ed.textContent = "Редагувати";
     ed.addEventListener("click", function () {
         hideMenu();
-        kalRedaguvaty(s);
+        redagAkt = { g: g, si: si };
+        renderBloky();
     });
 
     const vd = document.createElement("button");
@@ -367,11 +317,59 @@ function renderBloky() {
                         renderBloky();
                     });
 
-                    const tekst = document.createElement("span");
-                    tekst.textContent = s.mistce.emoji + " " + s.mistce.tekst;
+                    const jeRedag = redagAkt && redagAkt.g === g && redagAkt.si === si;
 
-                    ob.appendChild(ruchka);
-                    ob.appendChild(tekst);
+                    if (jeRedag) {
+                        const emo = document.createElement("span");
+                        emo.textContent = s.mistce.emoji;
+
+                        const nazvaPole = document.createElement("input");
+                        nazvaPole.type = "text";
+                        nazvaPole.className = "nazva-pole";
+                        nazvaPole.value = s.mistce.tekst;
+
+                        ob.appendChild(ruchka);
+                        ob.appendChild(emo);
+                        ob.appendChild(nazvaPole);
+
+                        // Рядок з кнопками під активністю
+                        const bar = document.createElement("div");
+                        bar.className = "redag-bar";
+
+                        const ok = document.createElement("button");
+                        ok.textContent = "Ок";
+                        ok.addEventListener("click", function () {
+                            const tx = nazvaPole.value.trim();
+                            if (tx) s.mistce = { emoji: s.mistce.emoji, tekst: tx };
+                            const tp = ob.querySelector(".trv-pole");
+                            if (tp) s.trv = tp.value.trim();
+                            redagAkt = null;
+                            renderBloky();
+                        });
+
+                        const sk = document.createElement("button");
+                        sk.textContent = "Скасувати";
+                        sk.addEventListener("click", function () {
+                            redagAkt = null;
+                            renderBloky();
+                        });
+
+                        // Enter підтверджує, Esc скасовує
+                        nazvaPole.addEventListener("keydown", function (e) {
+                            if (e.key === "Enter") ok.click();
+                            if (e.key === "Escape") sk.click();
+                        });
+
+                        bar.appendChild(ok);
+                        bar.appendChild(sk);
+                        ob.appendChild(bar);
+                        setTimeout(function () { nazvaPole.focus(); }, 0);
+                    } else {
+                        const tekst = document.createElement("span");
+                        tekst.textContent = s.mistce.emoji + " " + s.mistce.tekst;
+                        ob.appendChild(ruchka);
+                        ob.appendChild(tekst);
+                    }
 
                     // Поле тривалості тільки для активностей
                     if (k === "akt") {
