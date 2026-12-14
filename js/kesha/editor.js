@@ -63,6 +63,84 @@ function pidlashtuvaty(el) {
     const n = el.value.length || el.placeholder.length;
     el.style.width = (n + 3) + "ch";
 }
+// Редагування активності тільки в цій мітці (іконка в списку не змінюється)
+function kalRedaguvaty(s) {
+    const fon = document.createElement("div");
+    fon.className = "overlay";
+    const box = document.createElement("div");
+    box.className = "vikno-potv";
+
+    const zag = document.createElement("p");
+    zag.textContent = "Редагувати активність";
+    box.appendChild(zag);
+
+    const nazva = document.createElement("input");
+    nazva.type = "text";
+    nazva.value = s.mistce.tekst;
+    nazva.style.marginTop = "10px";
+    box.appendChild(nazva);
+
+    const trv = document.createElement("input");
+    trv.type = "text";
+    trv.placeholder = "12:00-13:00 або 45";
+    trv.value = s.trv || "";
+    trv.style.marginTop = "10px";
+    box.appendChild(trv);
+
+    const knopky = document.createElement("div");
+    knopky.className = "potv-knopky";
+    const sk = document.createElement("button");
+    sk.textContent = "Скасувати";
+    const zb = document.createElement("button");
+    zb.textContent = "Зберегти";
+    knopky.appendChild(sk);
+    knopky.appendChild(zb);
+    box.appendChild(knopky);
+
+    fon.appendChild(box);
+    document.body.appendChild(fon);
+
+    function zakryty() { fon.remove(); }
+    sk.addEventListener("click", zakryty);
+    fon.addEventListener("click", function (e) { if (e.target === fon) zakryty(); });
+
+    zb.addEventListener("click", function () {
+        const tx = nazva.value.trim();
+        if (!tx) return;
+        // Змінюємо тільки цю активність у мітці, збережену іконку не чіпаємо
+        s.mistce = { emoji: s.mistce.emoji, tekst: tx };
+        s.trv = trv.value.trim();
+        zakryty();
+        renderBloky();
+    });
+}
+
+// Меню Редагувати / Видалити для активності в мітці (правий клік або затримання)
+function pokazatyMenuAktyvnosti(x, y, g, si) {
+    const s = g.slots[si];
+    menu.innerHTML = "";
+
+    const ed = document.createElement("button");
+    ed.textContent = "Редагувати";
+    ed.addEventListener("click", function () {
+        hideMenu();
+        kalRedaguvaty(s);
+    });
+
+    const vd = document.createElement("button");
+    vd.textContent = "Видалити";
+    vd.addEventListener("click", function () {
+        hideMenu();
+        g.slots.splice(si, 1);
+        renderBloky();
+    });
+
+    menu.appendChild(ed);
+    menu.appendChild(vd);
+    menu.style.left = x + "px";
+    menu.style.top = y + "px";
+    menu.hidden = false;
+}
 // Зберігає поточний день одразу, щоб нічого не губилося при "Назад"
 function avtozberezhennya() {
     if (!cur) return;
@@ -292,17 +370,20 @@ function renderBloky() {
                     const tekst = document.createElement("span");
                     tekst.textContent = s.mistce.emoji + " " + s.mistce.tekst;
 
-                    const x = document.createElement("button");
-                    x.className = "hrestyk";
-                    x.textContent = "×";
-                    x.title = "Прибрати активність разом з полем";
-                    x.addEventListener("click", function () {
-                        g.slots.splice(si, 1);
-                        renderBloky();
+                    // Правий клік на ПК або затримання на телефоні: меню Редагувати / Видалити
+                    ob.addEventListener("contextmenu", function (e) {
+                        e.preventDefault();
+                        pokazatyMenuAktyvnosti(e.clientX, e.clientY, g, si);
                     });
-
-                    ob.appendChild(ruchka);
-                    ob.appendChild(tekst);
+                    let taimerA = null;
+                    ob.addEventListener("touchstart", function (e) {
+                        const t = e.touches[0];
+                        taimerA = setTimeout(function () {
+                            pokazatyMenuAktyvnosti(t.clientX, t.clientY, g, si);
+                        }, 500);
+                    }, { passive: true });
+                    ob.addEventListener("touchend", function () { clearTimeout(taimerA); });
+                    ob.addEventListener("touchmove", function () { clearTimeout(taimerA); });
 
                     // Поле тривалості тільки для активностей, не для їжі
                     if (k === "akt") {
