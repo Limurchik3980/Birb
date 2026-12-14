@@ -261,6 +261,7 @@ function poshukovePole(s, k, slot) {
 
 function renderBloky() {
     avtozberezhennya();
+
     ["akt", "khar"].forEach(function (k) {
         const kont = document.getElementById("blok-" + k);
         kont.innerHTML = "";
@@ -290,6 +291,7 @@ function renderBloky() {
                 chas.addEventListener("input", function () {
                     g.chas = chas.value;
                     pidlashtuvaty(chas);
+                    zberehtyDni();
                 });
                 ryad.appendChild(chas);
 
@@ -357,18 +359,35 @@ function renderBloky() {
                     ruchka.addEventListener("dragend", function (e) {
                         slot.classList.remove("tyagnet");
                         perestavlyanyj = null;
-                        // Якщо кинули повз списку, повертаємо як було
                         if (e.dataTransfer.dropEffect === "none") {
                             renderBloky();
                             return;
                         }
-                        // Новий порядок беремо з того, як стоять поля на екрані
                         g.slots = Array.from(gr.querySelectorAll(":scope > .slot")).map(el => el._s);
                         renderBloky();
                     });
 
                     const tekst = document.createElement("span");
                     tekst.textContent = s.mistce.emoji + " " + s.mistce.tekst;
+
+                    ob.appendChild(ruchka);
+                    ob.appendChild(tekst);
+
+                    // Поле тривалості тільки для активностей
+                    if (k === "akt") {
+                        const trv = document.createElement("input");
+                        trv.type = "text";
+                        trv.className = "trv-pole";
+                        trv.placeholder = "12:00-13:00";
+                        trv.value = s.trv || "";
+                        trv.addEventListener("input", function () {
+                            s.trv = trv.value;
+                            const sumaEl = gr.querySelector(".suma");
+                            if (sumaEl) sumaEl.textContent = formatSuma(g);
+                            zberehtyDni();
+                        });
+                        ob.appendChild(trv);
+                    }
 
                     // Правий клік на ПК або затримання на телефоні: меню Редагувати / Видалити
                     ob.addEventListener("contextmenu", function (e) {
@@ -385,25 +404,9 @@ function renderBloky() {
                     ob.addEventListener("touchend", function () { clearTimeout(taimerA); });
                     ob.addEventListener("touchmove", function () { clearTimeout(taimerA); });
 
-                    // Поле тривалості тільки для активностей, не для їжі
-                    if (k === "akt") {
-                        const trv = document.createElement("input");
-                        trv.type = "text";
-                        trv.className = "trv-pole";
-                        trv.placeholder = "12:00-13:00";
-                        trv.value = s.trv || "";
-                        trv.addEventListener("input", function () {
-                            s.trv = trv.value;
-                            const sumaEl = gr.querySelector(".suma");
-                            if (sumaEl) sumaEl.textContent = formatSuma(g);
-                        });
-                        ob.appendChild(trv);
-                    }
-
-                    ob.appendChild(x);
                     slot.appendChild(ob);
-
                 } else {
+                    // Порожнє поле: пошук збережених іконок, нотатка або перетягування
                     poshukovePole(s, k, slot);
                 }
 
@@ -419,13 +422,11 @@ function renderBloky() {
             }
 
             kont.appendChild(gr);
-
         });
 
         const dodatyMitku = document.createElement("button");
         dodatyMitku.textContent = "Додати часову мітку";
         dodatyMitku.addEventListener("click", function () {
-            // Нова група завершує попередню, бо поля йдуть вже під новою міткою
             cur[k].push(novaHrupa(true));
             normalizuvaty(cur[k]);
             renderBloky();
@@ -433,7 +434,6 @@ function renderBloky() {
         kont.appendChild(dodatyMitku);
     });
 }
-
 // Кнопки редактора
 document.getElementById("red-data").addEventListener("change", function (e) {
     if (!cur || !e.target.value) return;
