@@ -63,7 +63,18 @@ function pidlashtuvaty(el) {
     const n = el.value.length || el.placeholder.length;
     el.style.width = (n + 3) + "ch";
 }
-
+// Зберігає поточний день одразу, щоб нічого не губилося при "Назад"
+function avtozberezhennya() {
+    if (!cur) return;
+    const ye = [...cur.akt, ...cur.khar].some(function (g) {
+        return g.ch && g.chas || g.slots.some(function (s) { return s.mistce; });
+    });
+    if (!ye) return;
+    if (cur.orig && cur.orig !== cur.data) delete dni[cur.orig];
+    dni[cur.data] = { akt: kopiya(cur.akt), khar: kopiya(cur.khar) };
+    cur.orig = cur.data;
+    zberehtyDni();
+}
 function vidkrytyEditor() {
     document.getElementById("red-data").value = cur.data;
     pokazatyEkran("redaktor");
@@ -171,6 +182,7 @@ function poshukovePole(s, k, slot) {
 }
 
 function renderBloky() {
+    avtozberezhennya();
     ["akt", "khar"].forEach(function (k) {
         const kont = document.getElementById("blok-" + k);
         kont.innerHTML = "";
