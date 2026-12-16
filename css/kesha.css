@@ -129,6 +129,7 @@
     flex-shrink: 0;
     cursor: grab;
     background: repeating-linear-gradient(to bottom, #999 0 2px, transparent 2px 5px);
+    touch-action: none;
 }
 
 .pravo {

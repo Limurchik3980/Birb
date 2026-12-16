@@ -316,7 +316,48 @@ function renderBloky() {
                         g.slots = Array.from(gr.querySelectorAll(":scope > .slot")).map(el => el._s);
                         renderBloky();
                     });
+                    // Телефон: перетягування тільки за три лінії, без прокрутки сторінки
+                    ruchka.addEventListener("touchstart", function (e) {
+                        e.stopPropagation(); // полоски не запускають меню затримання
+                        perestavlyanyj = { k: k, el: slot };
+                        slot.classList.add("tyagnet");
+                    }, { passive: true });
 
+                    ruchka.addEventListener("touchmove", function (e) {
+                        e.preventDefault();  // блокуємо прокрутку сторінки
+                        e.stopPropagation();
+                        const d = perestavlyanyj;
+                        if (!d || d.el !== slot) return;
+
+                        // Який елемент під пальцем зараз
+                        const t = e.touches[0];
+                        const pid = document.elementFromPoint(t.clientX, t.clientY);
+                        const cel = pid && pid.closest(".slot");
+                        // Переставляємо тільки всередині тієї самої мітки і тільки на заповнені місця
+                        if (!cel || cel === slot || cel.parentElement !== slot.parentElement) return;
+                        if (!cel._s || !cel._s.mistce) return;
+
+                        const r = cel.getBoundingClientRect();
+                        const pislya = t.clientY > r.top + r.height / 2;
+                        const ref = pislya ? cel.nextSibling : cel;
+                        if (ref === slot || ref === slot.nextSibling) return;
+
+                        const batko = slot.parentElement;
+                        zRuhom(batko, function () {
+                            batko.insertBefore(slot, ref);
+                        });
+                    }, { passive: false });
+
+                    // Палець відпущено: зберігаємо новий порядок, як при dragend
+                    const zavershytyTouch = function () {
+                        if (!perestavlyanyj || perestavlyanyj.el !== slot) return;
+                        slot.classList.remove("tyagnet");
+                        perestavlyanyj = null;
+                        g.slots = Array.from(gr.querySelectorAll(":scope > .slot")).map(el => el._s);
+                        renderBloky();
+                    };
+                    ruchka.addEventListener("touchend", zavershytyTouch);
+                    ruchka.addEventListener("touchcancel", zavershytyTouch);
                     const jeRedag = redagAkt && redagAkt.g === g && redagAkt.si === si;
 
                     if (jeRedag) {
