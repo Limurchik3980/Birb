@@ -436,7 +436,6 @@ function renderBloky() {
                         tekst.textContent = s.mistce.emoji + " " + s.mistce.tekst;
                         ob.appendChild(ruchka);
                         ob.appendChild(tekst);
-                        ob.appendChild(zrobModul(s));
                     }
 
                     // Поле тривалості тільки для активностей
@@ -454,6 +453,8 @@ function renderBloky() {
                         });
                         ob.appendChild(trv);
                     }
+                    // Галочка і цятка в самому кінці рядка, після поля тривалості
+                    ob.appendChild(zrobModul(s));
 
                     // Правий клік на ПК або затримання на телефоні: меню Редагувати / Видалити
                     ob.addEventListener("contextmenu", function (e) {
