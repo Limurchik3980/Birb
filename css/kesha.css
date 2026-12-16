@@ -57,6 +57,23 @@
     margin-bottom: 12px;
 }
 
+/* Плавний перехід між блоками Активності і Харчування */
+#blok-akt {
+    position: relative;
+}
+
+#blok-akt::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(26, 26, 31, 0), #1a1a1f);
+    border-radius: 0 0 6px 6px;
+}
+
 .blok h3 {
     display: inline-block;
     margin: 0 0 12px;
