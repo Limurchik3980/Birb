@@ -65,6 +65,31 @@ function pidlashtuvaty(el) {
     const n = el.value.length || el.placeholder.length;
     el.style.width = (n + 3) + "ch";
 }
+// Галочка і цятка: цятка червона, поки не відмічено, зелена після
+function zrobModul(s) {
+    const wrap = document.createElement("span");
+    wrap.className = "zrob-wrap";
+
+    const galochka = document.createElement("input");
+    galochka.type = "checkbox";
+    galochka.checked = !!s.zrobleno;
+    galochka.addEventListener("change", function () {
+        perevernutyZrobleno(s);
+    });
+
+    const cyatka = document.createElement("span");
+    cyatka.className = "cyatka " + (s.zrobleno ? "zelena" : "chervona");
+
+    wrap.appendChild(galochka);
+    wrap.appendChild(cyatka);
+    return wrap;
+}
+// Перемикає стан "зроблено" для активності або їжі
+function perevernutyZrobleno(s) {
+    s.zrobleno = !s.zrobleno;
+    zberehtyDni();
+    renderBloky();
+}
 // Меню Редагувати / Видалити для активності в мітці (правий клік або затримання)
 function pokazatyMenuAktyvnosti(x, y, g, si) {
     menu.innerHTML = "";
@@ -372,6 +397,7 @@ function renderBloky() {
                         ob.appendChild(ruchka);
                         ob.appendChild(emo);
                         ob.appendChild(nazvaPole);
+                        ob.appendChild(zrobModul(s));
 
                         // Рядок з кнопками під активністю
                         const bar = document.createElement("div");
@@ -410,6 +436,7 @@ function renderBloky() {
                         tekst.textContent = s.mistce.emoji + " " + s.mistce.tekst;
                         ob.appendChild(ruchka);
                         ob.appendChild(tekst);
+                        ob.appendChild(zrobModul(s));
                     }
 
                     // Поле тривалості тільки для активностей
