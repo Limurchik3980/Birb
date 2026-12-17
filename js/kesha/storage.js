@@ -18,6 +18,12 @@ let ikony = JSON.parse(localStorage.getItem("kesha-ikony")) || {
 let dni = JSON.parse(localStorage.getItem("kesha-dni3")) || {};
 
 function zberehtyDni() {
+    // Перечитуємо, що вже записано (можливо, іншою вкладкою)
+    const zberezheni = JSON.parse(localStorage.getItem("kesha-dni3")) || {};
+    // Наші дні мають пріоритет, а чужі, яких у нас немає, зберігаємо
+    const zlyti = Object.assign({}, zberezheni, dni);
+    dni = zlyti;
+
     localStorage.setItem("kesha-ikony", JSON.stringify(ikony));
     localStorage.setItem("kesha-dni3", JSON.stringify(dni));
     hmaraZberehty({
