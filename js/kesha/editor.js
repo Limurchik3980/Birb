@@ -265,7 +265,6 @@ if (k === "akt") {
 }
 
 slot.appendChild(ryad);
-}
 
 function renderBloky() {
     avtozberezhennya();
