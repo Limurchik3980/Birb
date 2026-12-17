@@ -186,52 +186,85 @@ function poshukovePole(s, k, slot) {
     const spysok = document.createElement("div");
     spysok.className = "poshuk-spysok";
     spysok.hidden = true;
+    let aktyvnyj = -1; // індекс підсвіченого варіанта, -1 означає жодного
+
+    function vstavyty(ik) {
+        s.mistce = { emoji: ik.emoji, tekst: ik.tekst };
+        renderBloky();
+    }
+
+    function pidsvitytyVariant(i) {
+        const vsi = spysok.querySelectorAll(".poshuk-variant");
+        vsi.forEach(function (el, j) { el.classList.toggle("aktyvnyj", j === i); });
+        if (vsi[i]) vsi[i].scrollIntoView({ block: "nearest" });
+    }
 
     function pokazatyVarianty() {
         const q = pole.value.trim().toLowerCase();
         spysok.innerHTML = "";
         const znajdeni = ikony[k].filter(ik => ik.tekst.toLowerCase().includes(q));
+        aktyvnyj = -1;
         znajdeni.forEach(function (ik) {
             const v = document.createElement("div");
             v.className = "poshuk-variant";
             v.textContent = ik.emoji + " " + ik.tekst;
-            // mousedown спрацьовує раніше за blur, тож список встигає отримати клік
             v.addEventListener("mousedown", function (e) {
                 e.preventDefault();
-                s.mistce = { emoji: ik.emoji, tekst: ik.tekst };
-                renderBloky();
+                vstavyty(ik);
             });
             spysok.appendChild(v);
         });
         spysok.hidden = znajdeni.length === 0;
+        znajdeni.forEach(function (ik, i) { /* для клавіатури зберігаємо список */ });
+        spysok._variants = znajdeni;
     }
 
-    pole.addEventListener("focus", pokazatyVarianty);
-    pole.addEventListener("input", pokazatyVarianty);
-    pole.addEventListener("blur", function () { spysok.hidden = true; });
+    pole.addEventListener("keydown", function (e) {
+        if (spysok.hidden) return;
+        const n = spysok._variants ? spysok._variants.length : 0;
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            aktyvnyj = (aktyvnyj + 1) % n;
+            pidsvitytyVariant(aktyvnyj);
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            aktyvnyj = aktyvnyj <= 0 ? n - 1 : aktyvnyj - 1;
+            pidsvitytyVariant(aktyvnyj);
+        } else if (e.key === "Enter" && aktyvnyj >= 0) {
+            e.preventDefault();
+            vstavyty(spysok._variants[aktyvnyj]);
+        } else if (e.key === "Escape") {
+            spysok.hidden = true;
+        }
+    });
+}
 
-    obgortka.appendChild(pole);
-    obgortka.appendChild(spysok);
-    ryad.appendChild(obgortka);
+pole.addEventListener("focus", pokazatyVarianty);
+pole.addEventListener("input", pokazatyVarianty);
+pole.addEventListener("blur", function () { spysok.hidden = true; });
 
-    // Нотатка тільки для активностей
-    if (k === "akt") {
-        const nota = document.createElement("input");
-        nota.type = "text";
-        nota.className = "nota-pole";
-        nota.placeholder = "Нотатка";
-        nota.addEventListener("keydown", function (e) {
-            if (e.key !== "Enter") return;
-            const t = nota.value.trim();
-            if (!t) return;
-            // Емоджі 📝 для нотаток, іконку в список не додаємо
-            s.mistce = { emoji: "📝", tekst: t };
-            renderBloky();
-        });
-        ryad.appendChild(nota);
-    }
+obgortka.appendChild(pole);
+obgortka.appendChild(spysok);
+ryad.appendChild(obgortka);
 
-    slot.appendChild(ryad);
+// Нотатка тільки для активностей
+if (k === "akt") {
+    const nota = document.createElement("input");
+    nota.type = "text";
+    nota.className = "nota-pole";
+    nota.placeholder = "Нотатка";
+    nota.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        const t = nota.value.trim();
+        if (!t) return;
+        // Емоджі 📝 для нотаток, іконку в список не додаємо
+        s.mistce = { emoji: "📝", tekst: t };
+        renderBloky();
+    });
+    ryad.appendChild(nota);
+}
+
+slot.appendChild(ryad);
 }
 
 function renderBloky() {
