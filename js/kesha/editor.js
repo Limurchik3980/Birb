@@ -1,8 +1,8 @@
 // ===== Кешаня: редактор дня =====
 
-// День, який зараз редагуємо (чернетка, в dni потрапляє тільки після "Завершити")
 // Яка активність зараз у режимі редагування прямо в рядку
 let redagAkt = null;
+// День, який зараз редагуємо (чернетка, в dni потрапляє тільки після "Завершити")
 let cur = null;
 let peretyaguvanyj = null;   // іконка з правого боку
 let perestavlyanyj = null;   // активність зі списку, яку переставляємо
@@ -65,6 +65,7 @@ function pidlashtuvaty(el) {
     const n = el.value.length || el.placeholder.length;
     el.style.width = (n + 3) + "ch";
 }
+
 // Галочка і цятка: цятка червона, поки не відмічено, зелена після
 function zrobModul(s) {
     const wrap = document.createElement("span");
@@ -84,12 +85,14 @@ function zrobModul(s) {
     wrap.appendChild(cyatka);
     return wrap;
 }
+
 // Перемикає стан "зроблено" для активності або їжі
 function perevernutyZrobleno(s) {
     s.zrobleno = !s.zrobleno;
     zberehtyDni();
     renderBloky();
 }
+
 // Меню Редагувати / Видалити для активності в мітці (правий клік або затримання)
 function pokazatyMenuAktyvnosti(x, y, g, si) {
     menu.innerHTML = "";
@@ -116,6 +119,7 @@ function pokazatyMenuAktyvnosti(x, y, g, si) {
     menu.style.top = y + "px";
     menu.hidden = false;
 }
+
 // Зберігає поточний день одразу, щоб нічого не губилося при "Назад"
 function avtozberezhennya() {
     if (!cur) return;
@@ -128,6 +132,7 @@ function avtozberezhennya() {
     cur.orig = cur.data;
     zberehtyDni();
 }
+
 function vidkrytyEditor() {
     document.getElementById("red-data").value = cur.data;
     pokazatyEkran("redaktor");
@@ -158,6 +163,7 @@ function vidkrytyZbereghenyDen(data) {
     };
     vidkrytyEditor();
 }
+
 // Поле пошуку, нотатка і зона для перетягування іконок у порожній активності
 function poshukovePole(s, k, slot) {
     const ryad = document.createElement("div");
@@ -264,33 +270,6 @@ function poshukovePole(s, k, slot) {
 
     slot.appendChild(ryad);
 }
-
-pole.addEventListener("focus", pokazatyVarianty);
-pole.addEventListener("input", pokazatyVarianty);
-pole.addEventListener("blur", function () { spysok.hidden = true; });
-
-obgortka.appendChild(pole);
-obgortka.appendChild(spysok);
-ryad.appendChild(obgortka);
-
-// Нотатка тільки для активностей
-if (k === "akt") {
-    const nota = document.createElement("input");
-    nota.type = "text";
-    nota.className = "nota-pole";
-    nota.placeholder = "Нотатка";
-    nota.addEventListener("keydown", function (e) {
-        if (e.key !== "Enter") return;
-        const t = nota.value.trim();
-        if (!t) return;
-        // Емоджі 📝 для нотаток, іконку в список не додаємо
-        s.mistce = { emoji: "📝", tekst: t };
-        renderBloky();
-    });
-    ryad.appendChild(nota);
-}
-
-slot.appendChild(ryad);
 
 function renderBloky() {
     avtozberezhennya();
@@ -399,24 +378,23 @@ function renderBloky() {
                         g.slots = Array.from(gr.querySelectorAll(":scope > .slot")).map(el => el._s);
                         renderBloky();
                     });
+
                     // Телефон: перетягування тільки за три лінії, без прокрутки сторінки
                     ruchka.addEventListener("touchstart", function (e) {
-                        e.stopPropagation(); // полоски не запускають меню затримання
+                        e.stopPropagation();
                         perestavlyanyj = { k: k, el: slot };
                         slot.classList.add("tyagnet");
                     }, { passive: true });
 
                     ruchka.addEventListener("touchmove", function (e) {
-                        e.preventDefault();  // блокуємо прокрутку сторінки
+                        e.preventDefault();
                         e.stopPropagation();
                         const d = perestavlyanyj;
                         if (!d || d.el !== slot) return;
 
-                        // Який елемент під пальцем зараз
                         const t = e.touches[0];
                         const pid = document.elementFromPoint(t.clientX, t.clientY);
                         const cel = pid && pid.closest(".slot");
-                        // Переставляємо тільки всередині тієї самої мітки і тільки на заповнені місця
                         if (!cel || cel === slot || cel.parentElement !== slot.parentElement) return;
                         if (!cel._s || !cel._s.mistce) return;
 
@@ -441,6 +419,7 @@ function renderBloky() {
                     };
                     ruchka.addEventListener("touchend", zavershytyTouch);
                     ruchka.addEventListener("touchcancel", zavershytyTouch);
+
                     const jeRedag = redagAkt && redagAkt.g === g && redagAkt.si === si;
 
                     if (jeRedag) {
@@ -455,7 +434,6 @@ function renderBloky() {
                         ob.appendChild(ruchka);
                         ob.appendChild(emo);
                         ob.appendChild(nazvaPole);
-                        ob.appendChild(zrobModul(s));
 
                         // Рядок з кнопками під активністю
                         const bar = document.createElement("div");
@@ -511,6 +489,7 @@ function renderBloky() {
                         });
                         ob.appendChild(trv);
                     }
+
                     // Галочка і цятка в самому кінці рядка, після поля тривалості
                     ob.appendChild(zrobModul(s));
 
@@ -559,6 +538,7 @@ function renderBloky() {
         kont.appendChild(dodatyMitku);
     });
 }
+
 // Кнопки редактора
 document.getElementById("red-data").addEventListener("change", function (e) {
     if (!cur || !e.target.value) return;
