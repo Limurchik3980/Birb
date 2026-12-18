@@ -174,7 +174,6 @@ function poshukovePole(s, k, slot) {
         renderBloky();
     });
 
-    // Поле пошуку зі списком варіантів
     const obgortka = document.createElement("div");
     obgortka.className = "poshuk-obg";
 
@@ -186,6 +185,8 @@ function poshukovePole(s, k, slot) {
     const spysok = document.createElement("div");
     spysok.className = "poshuk-spysok";
     spysok.hidden = true;
+
+    let varianty = [];
     let aktyvnyj = -1; // індекс підсвіченого варіанта, -1 означає жодного
 
     function vstavyty(ik) {
@@ -202,26 +203,29 @@ function poshukovePole(s, k, slot) {
     function pokazatyVarianty() {
         const q = pole.value.trim().toLowerCase();
         spysok.innerHTML = "";
-        const znajdeni = ikony[k].filter(ik => ik.tekst.toLowerCase().includes(q));
+        varianty = ikony[k].filter(ik => ik.tekst.toLowerCase().includes(q));
         aktyvnyj = -1;
-        znajdeni.forEach(function (ik) {
+        varianty.forEach(function (ik) {
             const v = document.createElement("div");
             v.className = "poshuk-variant";
             v.textContent = ik.emoji + " " + ik.tekst;
+            // mousedown спрацьовує раніше за blur, тож список встигає отримати клік
             v.addEventListener("mousedown", function (e) {
                 e.preventDefault();
                 vstavyty(ik);
             });
             spysok.appendChild(v);
         });
-        spysok.hidden = znajdeni.length === 0;
-        znajdeni.forEach(function (ik, i) { /* для клавіатури зберігаємо список */ });
-        spysok._variants = znajdeni;
+        spysok.hidden = varianty.length === 0;
     }
+
+    pole.addEventListener("focus", pokazatyVarianty);
+    pole.addEventListener("input", pokazatyVarianty);
+    pole.addEventListener("blur", function () { spysok.hidden = true; });
 
     pole.addEventListener("keydown", function (e) {
         if (spysok.hidden) return;
-        const n = spysok._variants ? spysok._variants.length : 0;
+        const n = varianty.length;
         if (e.key === "ArrowDown") {
             e.preventDefault();
             aktyvnyj = (aktyvnyj + 1) % n;
@@ -232,11 +236,33 @@ function poshukovePole(s, k, slot) {
             pidsvitytyVariant(aktyvnyj);
         } else if (e.key === "Enter" && aktyvnyj >= 0) {
             e.preventDefault();
-            vstavyty(spysok._variants[aktyvnyj]);
+            vstavyty(varianty[aktyvnyj]);
         } else if (e.key === "Escape") {
             spysok.hidden = true;
         }
     });
+
+    obgortka.appendChild(pole);
+    obgortka.appendChild(spysok);
+    ryad.appendChild(obgortka);
+
+    // Нотатка тільки для активностей
+    if (k === "akt") {
+        const nota = document.createElement("input");
+        nota.type = "text";
+        nota.className = "nota-pole";
+        nota.placeholder = "Нотатка";
+        nota.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter") return;
+            const t = nota.value.trim();
+            if (!t) return;
+            s.mistce = { emoji: "📝", tekst: t };
+            renderBloky();
+        });
+        ryad.appendChild(nota);
+    }
+
+    slot.appendChild(ryad);
 }
 
 pole.addEventListener("focus", pokazatyVarianty);
